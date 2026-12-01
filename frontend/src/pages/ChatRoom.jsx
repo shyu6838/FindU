@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import ReportModal from '../components/ReportModal';
 import api from '../api/axios';
 
@@ -10,12 +10,17 @@ const chatClock = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
-function formatChatTime(value) {
+const chatDay = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul',
+  dateStyle: 'full',
+});
+
+function formatChatTime(value, formatter = chatClock) {
   if (!value) return '';
   // The production API serializes its UTC LocalDateTime without an offset.
   const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
   const date = new Date(hasOffset ? value : value + 'Z');
-  return Number.isNaN(date.getTime()) ? '' : chatClock.format(date);
+  return Number.isNaN(date.getTime()) ? '' : formatter.format(date);
 }
 
 function ChatRoom({ changePage, postInfo }) {
@@ -166,11 +171,18 @@ function ChatRoom({ changePage, postInfo }) {
             대화 내역이 없습니다.<br />메시지를 보내 대화를 시작해 보세요!
           </div>
         ) : (
-          messages.map((msg) => {
+          messages.map((msg, index) => {
+            const day = formatChatTime(msg.createdAt, chatDay);
+            const previousDay = formatChatTime(messages[index - 1]?.createdAt, chatDay);
             const isMe = msg.senderId === currentUser?.id;
             return (
-              <div
-                key={msg.id}
+              <Fragment key={msg.id}>
+                {day && day !== previousDay && (
+                  <div style={{ textAlign: 'center', margin: '16px 0', fontSize: '12px', color: '#4a5568' }}>
+                    {day}
+                  </div>
+                )}
+                <div
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -209,6 +221,7 @@ function ChatRoom({ changePage, postInfo }) {
                   </span>
                 </div>
               </div>
+              </Fragment>
             );
           })
         )}
