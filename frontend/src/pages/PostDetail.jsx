@@ -307,7 +307,7 @@ export default function PostDetail({ itemId, onNavigate }) {
         isOpen={isSimilarModalOpen} 
         onClose={() => setIsSimilarModalOpen(false)} 
         baseItemTitle={postData.title}
-        baseItemCategoryId={postData.categoryId} 
+        baseItemId={postData.id} 
         onNavigate={onNavigate}
       />
 
