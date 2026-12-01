@@ -3,6 +3,21 @@ import ReportModal from '../components/ReportModal';
 import api from '../api/axios';
 
 // 게시글 연동 1:1 채팅방 컴포넌트
+const chatClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Seoul',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function formatChatTime(value) {
+  if (!value) return '';
+  // The production API serializes its UTC LocalDateTime without an offset.
+  const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
+  const date = new Date(hasOffset ? value : value + 'Z');
+  return Number.isNaN(date.getTime()) ? '' : chatClock.format(date);
+}
+
 function ChatRoom({ changePage, postInfo }) {
   // 상태 관리
   const [isReportOpen, setIsReportOpen] = useState(false);
@@ -190,7 +205,7 @@ function ChatRoom({ changePage, postInfo }) {
                     {msg.content || msg.text}
                   </div>
                   <span style={{ fontSize: '11px', color: '#a0aec0', marginBottom: '2px' }}>
-                    {msg.createdAt ? msg.createdAt.replace('T', ' ').slice(11, 16) : ''}
+                    {formatChatTime(msg.createdAt)}
                   </span>
                 </div>
               </div>
